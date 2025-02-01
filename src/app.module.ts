@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
-import { AppService } from './ethereum.service';
+import { EthersService } from './ethers.service';
 import configuration from './config/configuration';
 
 @Module({
@@ -12,6 +12,6 @@ import configuration from './config/configuration';
     })
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [EthersService],
 })
 export class AppModule {}
