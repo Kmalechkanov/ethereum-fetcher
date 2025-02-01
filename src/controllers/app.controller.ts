@@ -1,14 +1,12 @@
 import { Controller, Get, Query } from '@nestjs/common';
-import { EthersService } from '../services/ethers.service';
-import { TransactionModel } from '../models/transaction';
-import { extractArray } from '../utils/query-utils';
+import { extractArray, extractHashesFromRplhex } from '../utils/query-utils';
 import { TransactionService } from '../services/transaction.service';
 import { AppService } from '../services/app.service';
+import { Param } from '@nestjs/common/decorators';
 
 @Controller()
 export class AppController {
   constructor(
-    private readonly ethersService: EthersService,
     private readonly transactionService: TransactionService,
     private readonly appService: AppService,
   ) {
@@ -22,21 +20,17 @@ export class AppController {
     @Query() transactionHashes: Record<string, string | string[]>
   ): Promise<any> {
     const hashes = extractArray(transactionHashes);
-    const transactionsResponse = {
-      transactions: new Array<TransactionModel>
-    };
 
-    const storedTransactionsResult = await this.appService.separateStoredTransaction(hashes);
-    transactionsResponse.transactions = storedTransactionsResult.stored;
+    return this.appService.getTransactionsFromHashes(hashes);
+  }
 
-    const newTransactions = await this.ethersService.getTransactionsAsync(storedTransactionsResult.notStored);
+  @Get("eth/:rlphex")
+  async getEthereumFromRplhex(
+    @Param("rlphex") rlphex: string, 
+  ): Promise<any> {
+    const hashes = extractHashesFromRplhex(rlphex);
 
-    newTransactions.forEach(newTransaction => {
-      this.transactionService.create(newTransaction)
-      transactionsResponse.transactions.push(newTransaction);
-    });
-
-    return transactionsResponse;
+    return this.appService.getTransactionsFromHashes(hashes); 
   }
 
   @Get("all")

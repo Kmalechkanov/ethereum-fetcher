@@ -1,10 +1,13 @@
 import { Injectable } from '@nestjs/common';
+import { TransactionModel } from 'src/models/transaction';
+import { EthersService } from './ethers.service';
 import { TransactionService } from './transaction.service';
 
 @Injectable()
 export class AppService {
     constructor(
         private readonly transactionService: TransactionService,
+        private readonly ethersService: EthersService,
     ) {
     }
 
@@ -36,5 +39,23 @@ export class AppService {
         }));
 
         return result;
+    }
+
+    async getTransactionsFromHashes(hashes: string[]): Promise<any> {
+        const transactionsResponse = {
+            transactions: new Array<TransactionModel>
+        };
+
+        const storedTransactionsResult = await this.separateStoredTransaction(hashes);
+        transactionsResponse.transactions = storedTransactionsResult.stored;
+
+        const newTransactions = await this.ethersService.getTransactionsAsync(storedTransactionsResult.notStored);
+
+        newTransactions.forEach(newTransaction => {
+            this.transactionService.create(newTransaction)
+            transactionsResponse.transactions.push(newTransaction);
+        });
+
+        return transactionsResponse;
     }
 }
