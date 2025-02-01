@@ -5,7 +5,6 @@ import { EthersService } from '../services/ethers.service';
 import configuration from '../config/configuration';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TransactionModule } from './transaction.module';
-import { TransactionService } from '../services/transaction.service';
 import { AppService } from '../services/app.service';
 
 @Module({

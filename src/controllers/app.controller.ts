@@ -3,7 +3,6 @@ import { EthersService } from '../services/ethers.service';
 import { TransactionModel } from '../models/transaction';
 import { extractArray } from '../utils/query-utils';
 import { TransactionService } from '../services/transaction.service';
-import { Transaction } from '../entities/transaction.entity';
 import { AppService } from '../services/app.service';
 
 @Controller()
@@ -38,5 +37,23 @@ export class AppController {
     });
 
     return transactionsResponse;
+  }
+
+  @Get("all")
+  async getAllStoredEthereum(): Promise<any> {
+    return (await this.transactionService.getAll()).map(transaction => {
+      return {
+        transactionHash: transaction.hash,
+        transactionStatus: transaction.status,
+        blockHash: transaction.blockHash,
+        blockNumber: Number(transaction.blockNumber),
+        from: transaction.from,
+        to: transaction.to,
+        input: transaction.input,
+        contractAddress: transaction.contractAddress,
+        logsCount: transaction.logsCount,
+        value: transaction.value,
+      }
+    });
   }
 }

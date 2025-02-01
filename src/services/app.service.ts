@@ -25,7 +25,7 @@ export class AppService {
                 transactionHash: transaction.hash,
                 transactionStatus: transaction.status,
                 blockHash: transaction.blockHash,
-                blockNumber: transaction.blockNumber,
+                blockNumber: Number(transaction.blockNumber),
                 from: transaction.from,
                 to: transaction.to,
                 input: transaction.input,

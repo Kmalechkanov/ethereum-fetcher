@@ -31,4 +31,8 @@ export class TransactionService {
   findByHash(hash: string): Promise<Transaction | null> {
     return this.transactionRepository.findOneBy({ hash });
   }
+
+  getAll(): Promise<Transaction[]> {
+    return this.transactionRepository.find();
+  }
 }

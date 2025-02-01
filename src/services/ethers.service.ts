@@ -42,7 +42,7 @@ export class EthersService {
       transactionHash: transaction.hash, // Example is with lower case.
       transactionStatus: transactionRecipt?.status || 0,
       blockHash: transaction.blockHash,
-      blockNumber: transaction.blockNumber,
+      blockNumber: Number(transaction.blockNumber),
       from: transaction.from,
       to: transaction.to,
       input: transaction.data,
