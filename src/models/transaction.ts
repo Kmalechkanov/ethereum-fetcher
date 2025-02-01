@@ -1,6 +1,6 @@
 export class TransactionModel {
     transactionHash: string;
-    transactionStatus: number | null;
+    transactionStatus: number;
     blockHash: string | null;
     blockNumber: number | null;
     from: string;
