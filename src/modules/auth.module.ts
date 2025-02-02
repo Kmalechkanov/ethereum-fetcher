@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule as NestJwtModule } from '@nestjs/jwt';
+import { AuthenticationInterceptor } from 'src/interceptors/authentication.interceptor';
 import { AuthService } from 'src/services/auth.service';
 import { JwtService } from 'src/services/jwt.service';
 import { EncryptionModule } from './encryption.module';
@@ -22,10 +23,12 @@ import { UserModule } from './user.module';
   providers: [
     JwtService,
     AuthService,
+    AuthenticationInterceptor,
   ],
   exports: [
     AuthService,
+    JwtService,
+    AuthenticationInterceptor,
   ],
 })
-export class AuthModule {
-}
+export class AuthModule { }

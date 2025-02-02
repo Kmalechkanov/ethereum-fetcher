@@ -27,7 +27,8 @@ export class AuthService {
         }
 
         const payload: JwtPayloadModel = {
-            username: user.username,
+            id: dbUser.id,
+            username: dbUser.username,
         };
 
         const token = this.jwtService.generateToken(payload);

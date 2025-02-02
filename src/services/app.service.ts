@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionModel } from 'src/models/transaction.model';
+import { UserInterceptorModel } from 'src/models/user-interceptor.model';
 import { EthersService } from './ethers.service';
 import { TransactionService } from './transaction.service';
 
@@ -41,7 +42,7 @@ export class AppService {
         return result;
     }
 
-    async getTransactionsFromHashes(hashes: string[]): Promise<any> {
+    async getTransactionsFromHashes(hashes: string[], user: UserInterceptorModel | null): Promise<any> {
         const transactionsResponse = {
             transactions: new Array<TransactionModel>
         };

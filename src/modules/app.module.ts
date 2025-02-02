@@ -30,7 +30,9 @@ import { AuthModule } from './auth.module';
     TransactionModule,
     AuthModule,
   ],
-  controllers: [AppController],
+  controllers: [
+    AppController,
+  ],
   providers: [
     AppService,
     EthersService,

@@ -30,4 +30,4 @@ import { UserModule } from './user.module';
     UserSeeder,
   ]
 })
-export class SeederModule {}
+export class SeederModule { }
