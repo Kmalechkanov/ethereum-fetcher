@@ -2,12 +2,15 @@ import { Controller, Get, Query } from '@nestjs/common';
 import { extractArray, extractHashesFromRplhex } from '../utils/query-utils';
 import { TransactionService } from '../services/transaction.service';
 import { AppService } from '../services/app.service';
-import { Param } from '@nestjs/common/decorators';
+import { Body, Param, Post } from '@nestjs/common/decorators';
+import { UserModel } from 'src/models/user.model';
+import { AuthService } from 'src/services/auth.service';
 
 @Controller()
 export class AppController {
   constructor(
     private readonly transactionService: TransactionService,
+    private readonly authService: AuthService,
     private readonly appService: AppService,
   ) {
   }
@@ -49,5 +52,12 @@ export class AppController {
         value: transaction.value,
       }
     });
+  }
+
+  @Post("authenticate")
+  async authenticate(
+    @Body() userModel: UserModel,
+  ): Promise<any> {
+    return this.authService.authenticate(userModel);
   }
 }

@@ -7,6 +7,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { TransactionModule } from './transaction.module';
 import { AppService } from '../services/app.service';
 import { UserModule } from './user.module';
+import { AuthModule } from './auth.module';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { UserModule } from './user.module';
     }),
     UserModule,
     TransactionModule,
+    AuthModule,
   ],
   controllers: [AppController],
   providers: [
