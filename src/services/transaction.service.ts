@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Transaction } from 'src/entities/transaction.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { TransactionModel } from 'src/models/transaction';
+import { TransactionModel } from 'src/models/transaction.model';
 
 @Injectable()
 export class TransactionService {

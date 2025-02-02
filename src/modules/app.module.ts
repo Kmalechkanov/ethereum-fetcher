@@ -6,6 +6,7 @@ import configuration from '../config/configuration';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { TransactionModule } from './transaction.module';
 import { AppService } from '../services/app.service';
+import { UserModule } from './user.module';
 
 @Module({
   imports: [
@@ -24,6 +25,7 @@ import { AppService } from '../services/app.service';
         logging: true,
       }),
     }),
+    UserModule,
     TransactionModule,
   ],
   controllers: [AppController],

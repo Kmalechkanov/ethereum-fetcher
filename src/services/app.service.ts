@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { TransactionModel } from 'src/models/transaction';
+import { TransactionModel } from 'src/models/transaction.model';
 import { EthersService } from './ethers.service';
 import { TransactionService } from './transaction.service';
 
