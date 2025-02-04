@@ -17,16 +17,16 @@ export class EthersService {
     this.provider = new ethers.JsonRpcProvider(this.ETH_NODE_URL);
   }
 
-  async getTransactionsAsync(transactionHashes: string[]): Promise<TransactionModel[]> {
+  async getTransactions(transactionHashes: string[]): Promise<TransactionModel[]> {
     const responses = await Promise.all(transactionHashes.map(async (transactionHash) => {
-      return await this.getTransactionAsync(transactionHash)
+      return await this.getTransaction(transactionHash)
     }));
 
     // typescript shitty way to clear null values 
     return responses.filter((e): e is Exclude<typeof e, null> => e !== null);
   }
 
-  async getTransactionAsync(transactionHash: string): Promise<TransactionModel | null> {
+  async getTransaction(transactionHash: string): Promise<TransactionModel | null> {
     const transaction = await this.provider.getTransaction(transactionHash);
     const transactionRecipt = await this.provider.getTransactionReceipt(transactionHash);
 

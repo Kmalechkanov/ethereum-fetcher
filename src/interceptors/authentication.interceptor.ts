@@ -18,13 +18,13 @@ export class AuthenticationInterceptor implements NestInterceptor {
 
         const token = request.headers.auth_token;
         if (!token) {
-            request['user'] = {};
+            request['user'] = null;
             return next.handle();
         }
 
         const decoded = this.jwtService.verifyToken(token);
         if (!decoded) {
-            request['user'] = {};
+            request['user'] = null;
             return next.handle();
         }
 

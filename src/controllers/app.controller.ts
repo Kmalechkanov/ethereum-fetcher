@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Req, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, Query, UseInterceptors } from '@nestjs/common';
 import { extractArray, extractHashesFromRplhex } from '../utils/query-utils';
 import { TransactionService } from '../services/transaction.service';
 import { AppService } from '../services/app.service';
@@ -26,7 +26,25 @@ export class AppController {
   ): Promise<any> {
     const hashes = extractArray(transactionHashes);
 
-    return this.appService.getTransactionsFromHashes(hashes, user);
+    const transactions = await this.appService.getTransactionsFromHashes(hashes);
+
+    // async storing newly obtained transactions and saving when authenticated.
+    this.appService.saveNewTransactions(transactions.ethersTransactions)
+      .then(async (savedEthersTransactions) => {
+        if (user && user.id) {
+          this.appService.updateUserTransactionHistory(user.id, [
+            ...savedEthersTransactions,
+            ...transactions.dbTransactions,
+          ]);
+        }
+      });
+
+    return {
+      transactions: [
+        ...this.appService.mapTransactionsToModel(transactions.dbTransactions),
+        ...transactions.ethersTransactions,
+      ]
+    };
   }
 
   @Get("eth/:rlphex")
@@ -35,27 +53,34 @@ export class AppController {
     @Param("rlphex") rlphex: string,
     @User() user: UserInterceptorModel | null,
   ): Promise<any> {
-    const hashes = extractHashesFromRplhex(rlphex, );
+    const hashes = extractHashesFromRplhex(rlphex);
 
-    return this.appService.getTransactionsFromHashes(hashes, user);
+    const transactions = await this.appService.getTransactionsFromHashes(hashes);
+
+    // async storing newly obtained transactions and saving when authenticated.
+    this.appService.saveNewTransactions(transactions.ethersTransactions)
+      .then(async (savedEthersTransactions) => {
+        if (user && user.id) {
+          this.appService.updateUserTransactionHistory(user.id, [
+            ...savedEthersTransactions,
+            ...transactions.dbTransactions,
+          ]);
+        }
+      });
+
+    return {
+      transactions: [
+        ...this.appService.mapTransactionsToModel(transactions.dbTransactions),
+        ...transactions.ethersTransactions,
+      ]
+    };
   }
 
   @Get("all")
   async getAllStoredEthereum(): Promise<any> {
-    return (await this.transactionService.getAll()).map(transaction => {
-      return {
-        transactionHash: transaction.hash,
-        transactionStatus: transaction.status,
-        blockHash: transaction.blockHash,
-        blockNumber: Number(transaction.blockNumber),
-        from: transaction.from,
-        to: transaction.to,
-        input: transaction.input,
-        contractAddress: transaction.contractAddress,
-        logsCount: transaction.logsCount,
-        value: transaction.value,
-      }
-    });
+    const allTransactions = await this.transactionService.getAll();
+
+    return this.appService.mapTransactionsToModel(allTransactions);
   }
 
   @Post("authenticate")

@@ -1,31 +1,47 @@
 import { Injectable } from '@nestjs/common';
+import { Transaction } from 'src/entities/transaction.entity';
 import { TransactionModel } from 'src/models/transaction.model';
-import { UserInterceptorModel } from 'src/models/user-interceptor.model';
 import { EthersService } from './ethers.service';
 import { TransactionService } from './transaction.service';
+import { UserService } from './user.service';
 
 @Injectable()
 export class AppService {
     constructor(
         private readonly transactionService: TransactionService,
         private readonly ethersService: EthersService,
+        private readonly userService: UserService,
     ) {
     }
 
-    async separateStoredTransaction(hashes: string[]) {
-        const result = {
-            stored: new Array(),
-            notStored: new Array<string>()
-        }
+    async getTransactionsFromHashes(hashes: string[]): Promise<{
+        ethersTransactions: TransactionModel[];
+        dbTransactions: Transaction[];
+    }> {
+        const transactions = {
+            ethersTransactions: new Array<TransactionModel>(),
+            dbTransactions: new Array<Transaction>(),
+        };
 
-        await Promise.all(hashes.map(async (hash) => {
-            const transaction = await this.transactionService.findByHash(hash);
-            if (!transaction) {
-                result.notStored.push(hash);
-                return;
-            }
+        const transactionsStatus = await this.transactionService.getTransactionsWithStatus(hashes);
+        transactions.dbTransactions = transactionsStatus.stored;
 
-            result.stored.push({
+        transactions.ethersTransactions = await this.ethersService.getTransactions(transactionsStatus.notStored);
+
+        return transactions;
+    }
+
+    saveNewTransactions(transactions: TransactionModel[]): Promise<Transaction[]> {
+        return this.transactionService.createBulk(transactions);
+    }
+
+    updateUserTransactionHistory(userId: number, transactions: Transaction[]): void {
+        this.userService.createBulkUserTransactions(userId, transactions);
+    }
+
+    mapTransactionsToModel(transactions: Transaction[]): TransactionModel[] {
+        return transactions.map(transaction => {
+            return {
                 transactionHash: transaction.hash,
                 transactionStatus: transaction.status,
                 blockHash: transaction.blockHash,
@@ -36,27 +52,7 @@ export class AppService {
                 contractAddress: transaction.contractAddress,
                 logsCount: transaction.logsCount,
                 value: transaction.value,
-            });
-        }));
-
-        return result;
-    }
-
-    async getTransactionsFromHashes(hashes: string[], user: UserInterceptorModel | null): Promise<any> {
-        const transactionsResponse = {
-            transactions: new Array<TransactionModel>
-        };
-
-        const storedTransactionsResult = await this.separateStoredTransaction(hashes);
-        transactionsResponse.transactions = storedTransactionsResult.stored;
-
-        const newTransactions = await this.ethersService.getTransactionsAsync(storedTransactionsResult.notStored);
-
-        newTransactions.forEach(newTransaction => {
-            this.transactionService.create(newTransaction)
-            transactionsResponse.transactions.push(newTransaction);
+            }
         });
-
-        return transactionsResponse;
     }
 }

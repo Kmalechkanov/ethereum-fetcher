@@ -9,7 +9,6 @@ export class TransactionService {
   constructor(
     @InjectRepository(Transaction) private readonly transactionRepository: Repository<Transaction>,
   ) {
-
   }
 
   create(transactionModel: TransactionModel): Promise<Transaction> {
@@ -28,11 +27,36 @@ export class TransactionService {
     return this.transactionRepository.save(transaction);
   }
 
+  createBulk(transactionModel: TransactionModel[]): Promise<Transaction[]> {
+    return Promise.all(transactionModel.map(async (transaction) => {
+      return this.create(transaction);
+    }));
+  }
+
   findByHash(hash: string): Promise<Transaction | null> {
     return this.transactionRepository.findOneBy({ hash });
   }
 
   getAll(): Promise<Transaction[]> {
     return this.transactionRepository.find();
+  }
+
+  async getTransactionsWithStatus(hashes: string[]): Promise<{ stored: Array<Transaction>, notStored: Array<string> }> {
+    const result = {
+      stored: new Array<Transaction>(),
+      notStored: new Array<string>(),
+    }
+
+    await Promise.all(hashes.map(async (hash) => {
+      const transaction = await this.findByHash(hash);
+      if (!transaction) {
+        result.notStored.push(hash);
+        return;
+      }
+
+      result.stored.push(transaction);
+    }));
+
+    return result;
   }
 }

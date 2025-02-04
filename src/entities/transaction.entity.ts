@@ -1,4 +1,5 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import { UserTransaction } from './user-transaction.entity';
 
 @Entity()
 export class Transaction {
@@ -34,4 +35,7 @@ export class Transaction {
 
   @Column({ type: 'varchar', length: 78 })
   value: string;
+
+  @OneToMany(()=> UserTransaction, (userTransaction) => userTransaction.transaction)
+  transactionUsers: UserTransaction[];
 }
