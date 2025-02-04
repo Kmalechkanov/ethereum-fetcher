@@ -5,4 +5,5 @@ export default () => ({
     JWT_SECRET: process.env.JWT_SECRET || "CHANGE-ME",
     SEEDING_ENABLED: process.env.SEEDING_ENABLED === "false" ? false : true,
     SALT: Number(process.env.SALT) || 11,
+    NODE_ENV: process.env.NODE_ENV || "production",
 });

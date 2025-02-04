@@ -23,7 +23,7 @@ import { AuthModule } from './auth.module';
         url: configService.get<string>('DB_CONNECTION_URL'),
         autoLoadEntities: true,
         synchronize: true,
-        logging: true,
+        logging: configService.get<string>('NODE_ENV') !== 'production',
       }),
     }),
     UserModule,
