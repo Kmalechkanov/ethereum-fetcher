@@ -1,4 +1,4 @@
-import { Controller, Get, Query, UseInterceptors } from '@nestjs/common';
+import { Controller, Get, Query, UseInterceptors, UseGuards } from '@nestjs/common';
 import { extractArray, extractHashesFromRplhex } from '../utils/query-utils';
 import { TransactionService } from '../services/transaction.service';
 import { AppService } from '../services/app.service';
@@ -8,6 +8,7 @@ import { AuthService } from 'src/services/auth.service';
 import { AuthenticationInterceptor } from 'src/interceptors/authentication.interceptor';
 import { User } from 'src/decorators/user.decorator';
 import { UserInterceptorModel } from 'src/models/user-interceptor.model';
+import { AuthenticatedGuard } from 'src/guards/authenticated.guard';
 
 @Controller()
 export class AppController {
@@ -77,8 +78,19 @@ export class AppController {
   }
 
   @Get("all")
-  async getAllStoredEthereum(): Promise<any> {
+  async getAllStoredTransactions(): Promise<any> {
     const allTransactions = await this.transactionService.getAll();
+
+    return this.appService.mapTransactionsToModel(allTransactions);
+  }
+
+  @Get("my")
+  @UseGuards(AuthenticatedGuard)
+  @UseInterceptors(AuthenticationInterceptor)
+  async getMyStoredTransactions(
+    @User() user: UserInterceptorModel,
+  ): Promise<any> {
+    const allTransactions = await this.transactionService.getByUserId(user.id);
 
     return this.appService.mapTransactionsToModel(allTransactions);
   }

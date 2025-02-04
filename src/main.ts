@@ -15,7 +15,7 @@ async function bootstrap() {
   console.log(`Application is running on: http://localhost:${port}`);
 
   const seedingEnabled = configService.get<string>('SEEDING_ENABLED');
-  if (seedingEnabled) {
+  if (seedingEnabled === "true") {
     console.log('Running database seeding...');
     const seedApp = await NestFactory.create(SeederModule, { logger: ['error'] });
 

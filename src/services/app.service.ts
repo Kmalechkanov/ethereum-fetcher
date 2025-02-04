@@ -3,14 +3,12 @@ import { Transaction } from 'src/entities/transaction.entity';
 import { TransactionModel } from 'src/models/transaction.model';
 import { EthersService } from './ethers.service';
 import { TransactionService } from './transaction.service';
-import { UserService } from './user.service';
 
 @Injectable()
 export class AppService {
     constructor(
         private readonly transactionService: TransactionService,
         private readonly ethersService: EthersService,
-        private readonly userService: UserService,
     ) {
     }
 
@@ -36,7 +34,7 @@ export class AppService {
     }
 
     updateUserTransactionHistory(userId: number, transactions: Transaction[]): void {
-        this.userService.createBulkUserTransactions(userId, transactions);
+        this.transactionService.createBulkUserTransactions(userId, transactions);
     }
 
     mapTransactionsToModel(transactions: Transaction[]): TransactionModel[] {
